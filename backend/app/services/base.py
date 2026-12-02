@@ -50,8 +50,18 @@ class BaseModuleService:
         return store.find(self.MODULE, entry_id)
 
     def create_entry(self, values: dict[str, Any]) -> tuple[dict[str, Any] | None, list[str]]:
+        # 需要跨表原子校验的服务（领取、授权）自行开写事务。
+        if getattr(self, "OWNS_CREATE_TRANSACTION", False):
+            return self._create_entry(values)
         with store.edit(self.MODULE):
             return self._create_entry(values)
+
+    def missing_message(self, missing: list[str]) -> str:
+        """把校验结果拼成给前端的说明；业务错误由子类直接给出整句。"""
+        return f"缺少必填字段：{'、'.join(missing)}"
+
+    def created_message(self, entry: dict[str, Any]) -> str:
+        return f"{self.ENTITY}已登记"
 
     def _create_entry(self, values: dict[str, Any]) -> tuple[dict[str, Any] | None, list[str]]:
         missing = [
@@ -98,7 +108,13 @@ class BaseModuleService:
                     errors.append(f"{field_name}「{value}」状态为「{current_status}」，需要状态为「{allowed}」")
         return errors
 
-    def run_action(self, entry_id: int, action: str) -> tuple[dict[str, Any] | None, str]:
+    def run_action(self, entry_id: int, action: str, values: dict[str, Any] | None = None) -> tuple[dict[str, Any] | None, str]:
+        # 需要跨表原子判断的服务（取件、撤销、核验）自行开写事务，
+        # 避免在同一进程里对同一 sqlite 写锁重复 BEGIN IMMEDIATE。
+        if getattr(self, "OWNS_ACTION_TRANSACTION", False):
+            if getattr(self, "ACCEPTS_ACTION_VALUES", False):
+                return self._run_action(entry_id, action, values)
+            return self._run_action(entry_id, action)
         with store.edit(self.MODULE):
             return self._run_action(entry_id, action)
 

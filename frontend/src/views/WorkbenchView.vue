@@ -41,6 +41,8 @@
       </span>
     </p>
 
+    <PickupPanel v-if="meta.pickupPanel" :mode="meta.pickupPanel" :rows="rows" />
+
     <form class="filter-bar" @submit.prevent="reload">
       <label v-for="field in filterFields" :key="field" class="filter-item">
         <span>{{ field }}</span>
@@ -153,6 +155,7 @@
 
 <script setup lang="ts">
 import { availableRoles, useWorkbench } from '@/composables/useWorkbench'
+import PickupPanel from '@/views/PickupPanel.vue'
 
 const props = defineProps<{ moduleKey: string }>()
 const {
@@ -160,7 +163,7 @@ const {
   createValues, createWarnings, expandedRow, currentRole, canCreate, crossRefs,
   stats, statusSummary, getRowRefs, toggleRowRefs, getAvailableActions,
   isWarnAction, isActionDisabled, onFieldChange, resetFilters, exportRows,
-  openCreate, submitCreate, runAction,
+  openCreate, submitCreate, runAction, reload,
 } = useWorkbench(() => props.moduleKey)
 </script>
 

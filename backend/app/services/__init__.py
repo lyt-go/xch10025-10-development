@@ -20,6 +20,10 @@ from app.services.public_education import PublicEducationService
 from app.services.cooperation_project import CooperationProjectService
 from app.services.data_analysis import DataAnalysisService
 from app.services.annual_summary import AnnualSummaryService
+from app.services.photo_pickup_grant import PhotoPickupGrantService
+from app.services.photo_pickup import PhotoPickupService
+from app.services.photo_use_request import PhotoUseRequestService
+from app.services.research_evidence import ResearchEvidenceService
 
 SERVICES: dict[str, BaseModuleService] = {
     "species_register": SpeciesRegisterService(),
@@ -40,6 +44,10 @@ SERVICES: dict[str, BaseModuleService] = {
     "cooperation_project": CooperationProjectService(),
     "data_analysis": DataAnalysisService(),
     "annual_summary": AnnualSummaryService(),
+    "photo_pickup_grant": PhotoPickupGrantService(),
+    "photo_pickup": PhotoPickupService(),
+    "photo_use_request": PhotoUseRequestService(),
+    "research_evidence": ResearchEvidenceService(),
 }
 
 

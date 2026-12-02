@@ -68,11 +68,31 @@ const linkMap: Record<string, { module: string; label: string }[]> = {
   ],
   photo_archive: [
     { module: 'research_output', label: '研究成果' },
+    { module: 'photo_pickup_grant', label: '取件授权' },
+    { module: 'photo_pickup', label: '取件凭据' },
   ],
   research_output: [
     { module: 'photo_archive', label: '影像档案' },
     { module: 'annual_summary', label: '年度总结' },
     { module: 'cooperation_project', label: '合作项目' },
+    { module: 'photo_use_request', label: '素材使用申请' },
+    { module: 'research_evidence', label: '发表佐证' },
+  ],
+  photo_pickup_grant: [
+    { module: 'photo_archive', label: '影像档案' },
+    { module: 'photo_pickup', label: '取件凭据' },
+  ],
+  photo_pickup: [
+    { module: 'photo_pickup_grant', label: '取件授权' },
+    { module: 'photo_archive', label: '影像档案' },
+  ],
+  photo_use_request: [
+    { module: 'research_output', label: '研究成果' },
+    { module: 'photo_pickup', label: '取件凭据' },
+  ],
+  research_evidence: [
+    { module: 'research_output', label: '研究成果' },
+    { module: 'photo_pickup', label: '取件凭据' },
   ],
   cooperation_project: [
     { module: 'research_output', label: '研究成果' },
@@ -169,7 +189,7 @@ export function useWorkbench(moduleKey: () => string) {
       const target = targets[action]
       if (!target) return false
       const targetIndex = meta.value.statuses.indexOf(target)
-      return targetIndex > currentIndex || action.includes('退回') || action.includes('重查') || action.includes('更新')
+      return targetIndex > currentIndex || action.includes('退回') || action.includes('重查') || action.includes('更新') || action.includes('重新开启')
     })
   }
 

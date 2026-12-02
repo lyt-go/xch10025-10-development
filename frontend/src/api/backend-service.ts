@@ -1,6 +1,6 @@
 import { request } from './client'
 import { moduleMeta } from '@/data/modules'
-import type { ActionResult, EntryRow, OverviewResult, PageResult } from '@/data/types'
+import type { ActionResult, DeliveryResult, EntryRow, OverviewResult, PageResult } from '@/data/types'
 
 export { moduleMeta }
 
@@ -66,5 +66,39 @@ export async function downloadEntries(
 export async function loadOverview(): Promise<OverviewResult> {
   const response = await request('/api/overview')
   if (!response.ok) throw new Error('运营概览读取失败')
+  return await response.json()
+}
+
+export async function loadPhotoDelivery(photoId: number | string): Promise<DeliveryResult> {
+  const response = await request(`/api/photo-pickup/photo/${photoId}/delivery`)
+  if (!response.ok) throw new Error('影像交付状态读取失败')
+  return await response.json()
+}
+
+export async function loadOutputDelivery(outputId: number | string): Promise<DeliveryResult> {
+  const response = await request(`/api/photo-pickup/output/${outputId}/delivery`)
+  if (!response.ok) throw new Error('稿件交付状态读取失败')
+  return await response.json()
+}
+
+export async function claimPhoto(
+  photoId: number | string,
+  values: Record<string, string>,
+): Promise<ActionResult> {
+  const response = await request(`/api/photo-pickup/photo/${photoId}/claim`, {
+    method: 'POST',
+    body: JSON.stringify({ values }),
+  })
+  return await response.json()
+}
+
+export async function closePhotoGrant(
+  photoId: number | string,
+  grantNo: string,
+): Promise<ActionResult> {
+  const response = await request(`/api/photo_archive/${photoId}/actions`, {
+    method: 'POST',
+    body: JSON.stringify({ action: '关闭取件授权', values: { 授权编号: grantNo } }),
+  })
   return await response.json()
 }
